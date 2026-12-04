@@ -63,12 +63,21 @@ main > small { color: #fff; font-size: .7rem; letter-spacing: .18em; }
 #stage[data-playing="false"] #panel { animation-play-state: paused; }
 #panel, #panel.run, #panel.water {
   align-self: start; margin: .9rem; padding: .8rem .45rem;
-  background: #112a46eb; backdrop-filter: blur(12px);
-  border: 1px solid #ffffff85; border-radius: 3rem 1rem 1rem;
+  background: #102744;
+  border: 1px solid #ffffffab; border-radius: 3rem 1rem 1rem;
+  box-shadow: inset 0 1px 0 #ffffff30, 0 8px 24px #10274438;
 }
 #panel.run { border-color: var(--mint); }
 #panel.water { border-color: #8de4ff; }
-#panel.warn { border-color: #ffe08c; background: #603612f5; }
+#panel.warn { border-color: #ffe08c; background: #593918; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #panel, #panel.run, #panel.water {
+    background: linear-gradient(146deg, #102744a6, #102744b8 60%, #102744a6);
+    -webkit-backdrop-filter: blur(7px) saturate(1.25);
+    backdrop-filter: blur(7px) saturate(1.25);
+  }
+  #panel.warn { background: linear-gradient(146deg, #593918b8, #4b290ec7); }
+}
 #phase { font-size: clamp(.95rem, 4.3vw, 1.35rem); }
 #clock { font-size: clamp(3.75rem, 18vw, 6.5rem); line-height: 1; margin: .2rem 0 .45rem; }
 #speed { font-size: 2.45rem; line-height: 1.15; }
@@ -149,6 +158,19 @@ button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px
 @media (prefers-reduced-motion: reduce) {
   #stage .scene, #stage .scene-art, #stage .scene-foreground, #stage #bottle, #stage #bottle *, #stage #panel { animation: none !important; transition: none; }
 }
+#playlist-form { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid #7393a8; }
+#playlist-form label { display: block; margin: 0 0 .35rem; }
+#playlist-url {
+  width: 100%; text-align: left; background: #10283b; color: #fff;
+  border: 1px solid #abc4d4; padding: .65rem;
+}
+#playlist-form button { margin: .55rem .3rem 0 0; }
+#playlist-status:empty { display: none; }
+.music-button {
+  display: inline-block; margin: .4rem 0; padding: .7rem .9rem;
+  border: 1px solid #68f1dc; border-radius: .75rem; color: #fff; font-weight: 750;
+}
+.music-button[hidden] { display: none; }
 </style></head><body><main><small>JUNIOR SWIM TRAINING</small><h1>AEROBIC ENGINE</h1><div id="stage" data-scene="descent" data-playing="false">
   <div id="landscape" aria-hidden="true">
     <div id="climb" class="scene"><div class="scene-art"></div><div class="scene-foreground"></div></div>
@@ -156,13 +178,20 @@ button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px
     <div id="lake" class="scene"><div class="scene-art"></div></div>
   </div>
   <div id="bottle" aria-hidden="true"><span class="bottle-smile"></span><span class="bottle-arm left"></span><span class="bottle-arm right"></span><span class="bottle-leg left"></span><span class="bottle-leg right"></span><span class="bottle-drop first"></span><span class="bottle-drop second"></span><span class="bottle-drop third"></span></div>
-  <div id="panel"><div id="phase">READY</div><div id="clock">02:00</div><small>TREADMILL SPEED · km/h</small><div id="speed">4.5</div><div id="cue">Ready to warm up?</div></div></div><progress id="progress" value="0" max="1920"></progress><p id="total">00:00 / 32:00</p><p id="next">Next: easy jog · 6 km/h</p><button id="start">Start workout</button><button id="resume" class="secondary" hidden>Ready — continue</button><button id="reset" class="secondary">Restart</button><details id="settings"><summary>Speed & voice settings</summary><div class="speed-settings"><label>Run <input id="run" type="number" min="3" max="12" step="0.5" value="9"></label><label>Recovery <input id="recover" type="number" min="2" max="10" step="0.5" value="6.5"></label></div><label><input id="voice" type="checkbox" checked style="width:auto"> Voice cues</label>
+  <div id="panel"><div id="phase">READY</div><div id="clock">02:00</div><small>TREADMILL SPEED · km/h</small><div id="speed">4.5</div><div id="cue">Ready to warm up?</div></div></div><progress id="progress" value="0" max="1920"></progress><p id="total">00:00 / 32:00</p><p id="next">Next: easy jog · 6 km/h</p><button id="start">Start workout</button><button id="resume" class="secondary" hidden>Ready — continue</button><button id="reset" class="secondary">Restart</button><a id="open-playlist" class="music-button" target="_blank" rel="noopener noreferrer" hidden>Open Apple Music playlist</a><details id="settings"><summary>Speed & voice settings</summary><div class="speed-settings"><label>Run <input id="run" type="number" min="3" max="12" step="0.5" value="9"></label><label>Recovery <input id="recover" type="number" min="2" max="10" step="0.5" value="6.5"></label></div><label><input id="voice" type="checkbox" checked style="width:auto"> Voice cues</label>
   <div id="voice-options">
     <label for="coach">Coach voice</label>
     <select id="coach"><option value="">Device default</option></select>
     <button type="button" class="secondary" id="test-voice">Test voice</button>
   </div>
   <label id="motion-label"><input id="reduce-motion" type="checkbox" style="width:auto"> Reduce scenery motion</label>
+  <form id="playlist-form">
+    <label for="playlist-url">Apple Music playlist link</label>
+    <input id="playlist-url" type="url" autocomplete="off" placeholder="https://music.apple.com/…">
+    <button type="submit" class="secondary">Save playlist</button>
+    <button type="button" class="secondary" id="remove-playlist" hidden>Remove</button>
+    <p id="playlist-status" role="status"></p>
+  </form>
   <p>Choose comfortable speeds with an adult before starting.</p></details><p id="status" role="status">If Start does not respond, open this file in a full browser rather than a file preview.</p><noscript><p>JavaScript is unavailable in this preview. Open in a browser to use the timer.</p></noscript><p><small>Adult supervision • Safety clip attached • Stop the belt before drinking. This timer does not control the treadmill.</small></p></main><script>
 const $=id=>document.getElementById(id);let plan=[],i=0,left=120,running=false,waiting=false,done=false,deadline=0,timer=null,wake=null,lastWarning=false;const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;function build(){let r=Number($('run').value)||9,c=Number($('recover').value)||6.5;r=Math.max(3,Math.min(12,r));c=Math.max(2,Math.min(r,10,c));plan=[['Warm-up',120,4.5,'warm'],['Easy jog',120,6,'warm'],['Warm-up jog',120,7.5,'warm']];for(let n=1;n<=6;n++){plan.push([`Run ${n} of 6`,120,r,'run'],[`Recovery ${n} of 6`,60,c,'recover']);if(n===2||n===4)plan.push(['Water break',60,0,'water']);}plan.push(['Cool-down',180,5.5,'warm'],['Easy walk',180,3.5,'warm']);}function speak(message, preview = false) {
   if (!speech || (!preview && !$('voice').checked)) return;
@@ -252,5 +281,49 @@ motionPreference.addEventListener?.('change', syncMotion);
 speech?.addEventListener?.('voiceschanged', refreshVoices);
 syncMotion();
 refreshVoices();
+
+const playlistInput = $('playlist-url');
+const playlistButton = $('open-playlist');
+
+function applePlaylistURL(value) {
+  try {
+    const url = new URL(value.trim());
+    if (url.origin !== 'https://music.apple.com' || url.username || url.password) return '';
+    const path = url.pathname.split('/').filter(Boolean);
+    const playlist = path[0] === 'playlist' ? 0 : 1;
+    return path[playlist] === 'playlist' && path.length > playlist + 1 ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+function showPlaylist(url) {
+  playlistInput.value = url;
+  playlistButton.hidden = !url;
+  $('remove-playlist').hidden = !url;
+  if (url) playlistButton.href = url;
+  else playlistButton.removeAttribute('href');
+}
+
+$('playlist-form').onsubmit = event => {
+  event.preventDefault();
+  const url = applePlaylistURL(playlistInput.value);
+  if (!url) {
+    $('playlist-status').textContent = 'Paste a playlist link from Apple Music.';
+    return;
+  }
+  savePreference('playlist', url);
+  showPlaylist(url);
+  $('playlist-status').textContent = 'Playlist ready. Open it before starting the workout.';
+};
+
+$('remove-playlist').onclick = () => {
+  savePreference('playlist', '');
+  showPlaylist('');
+  $('playlist-status').textContent = 'Playlist removed.';
+  playlistInput.focus();
+};
+
+showPlaylist(applePlaylistURL(readPreference('playlist') || ''));
 
 build();render();$('status').textContent='Timer ready. Keep this screen open during training.';</script><script>if("serviceWorker" in navigator && location.protocol === "https:"){navigator.serviceWorker.register("./sw.js").catch(function(){});}</script></body></html>
