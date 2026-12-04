@@ -11,7 +11,246 @@
   outline: 2px solid #fff;
   outline-offset: 3px;
 }
-label{display:inline-block;margin:8px}progress{width:100%;height:14px;accent-color:#baf47a}#next{min-height:50px}details{margin-top:20px}p{line-height:1.5}button:disabled{opacity:.4}</style></head><body><main><small>JUNIOR SWIM TRAINING</small><h1>AEROBIC ENGINE</h1><div id="panel"><div id="phase">READY</div><div id="clock">02:00</div><small>TREADMILL SPEED · km/h</small><div id="speed">4.5</div><div id="cue">Ready to warm up?</div></div><progress id="progress" value="0" max="1920"></progress><p id="total">00:00 / 32:00</p><p id="next">Next: easy jog · 6 km/h</p><button id="start">Start workout</button><button id="resume" class="secondary" hidden>Ready — continue</button><button id="reset" class="secondary">Restart</button><details id="settings"><summary>Speed & voice settings</summary><label>Run <input id="run" type="number" min="3" max="12" step="0.5" value="9"></label><label>Recovery <input id="recover" type="number" min="2" max="10" step="0.5" value="6.5"></label><label><input id="voice" type="checkbox" checked style="width:auto"> Voice cues</label><p>Choose comfortable speeds with an adult before starting.</p></details><p id="status" role="status">If Start does not respond, open this file in a full browser rather than a file preview.</p><noscript><p>JavaScript is unavailable in this preview. Open in a browser to use the timer.</p></noscript><p><small>Adult supervision • Safety clip attached • Stop the belt before drinking. This timer does not control the treadmill.</small></p></main><script>
-const $=id=>document.getElementById(id);let plan=[],i=0,left=120,running=false,waiting=false,done=false,deadline=0,timer=null,wake=null,lastWarning=false;const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;function build(){let r=Number($('run').value)||9,c=Number($('recover').value)||6.5;r=Math.max(3,Math.min(12,r));c=Math.max(2,Math.min(r,10,c));plan=[['Warm-up',120,4.5,'warm'],['Easy jog',120,6,'warm'],['Warm-up jog',120,7.5,'warm']];for(let n=1;n<=6;n++){plan.push([`Run ${n} of 6`,120,r,'run'],[`Recovery ${n} of 6`,60,c,'recover']);if(n===2||n===4)plan.push(['Water break',60,0,'water']);}plan.push(['Cool-down',180,5.5,'warm'],['Easy walk',180,3.5,'warm']);}function speak(s){try{if($('voice').checked&&'speechSynthesis'in window){window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(s);u.rate=.95;window.speechSynthesis.speak(u)}}catch(e){$('status').textContent='Voice unavailable. Follow the visual instructions.';}}function instruction(p,prev){return p[3]==='water'?'Slow down and stop the treadmill. Drink only when stopped.':!prev?'Set your speed to '+p[2]:p[2]>prev[2]?'Increase your speed to '+p[2]:p[2]<prev[2]?'Reduce your speed to '+p[2]:'Maintain your speed at '+p[2]};function render(){let p=plan[i];$('phase').textContent=done?'COMPLETE!':p[0].toUpperCase();$('clock').textContent=fmt(left);$('speed').textContent=done?'0':p[2].toFixed(1);$('panel').className=(p[3]||'')+(running&&left<=5?' warn':'');let elapsed=plan.slice(0,i).reduce((a,b)=>a+b[1],0)+p[1]-left;$('progress').value=elapsed;$('total').textContent=fmt(elapsed)+' / 32:00';$('next').textContent=done?'Great work! Stop the treadmill safely.':plan[i+1]?'Next: '+plan[i+1][0]+' · '+plan[i+1][2]+' km/h':'Next: finish and stop safely';$('start').textContent=running?'Pause workout':done?'Workout complete':i===0&&left===120?'Start workout':'Resume workout';$('start').disabled=waiting||done;$('resume').hidden=!waiting;$('run').disabled=$('recover').disabled=running||waiting||i>0||left!==120;}
-function lock(){try{if(navigator.wakeLock&&navigator.wakeLock.request){navigator.wakeLock.request('screen').then(function(w){wake=w;}).catch(function(){});}}catch(e){}}function pause(){running=false;clearInterval(timer);if(wake){try{wake.release().catch(function(){});}catch(e){}wake=null}render()}function begin(){running=true;deadline=performance.now()+left*1000;clearInterval(timer);timer=setInterval(tick,100);lock();render()}function tick(){if(!running)return;left=Math.max(0,Math.ceil((deadline-performance.now())/1000));if(left<=5&&left>0&&!lastWarning){lastWarning=true;speak('Five seconds. '+(plan[i+1]?'Get ready for '+plan[i+1][0]:'Get ready to finish'));}if(left===0){let prev=plan[i];if(i===plan.length-1){done=true;pause();$('cue').textContent='Excellent work! Stop safely.';speak('Workout complete. Stop the treadmill safely.');return}i++;left=plan[i][1];lastWarning=false;if(prev[3]==='water'){waiting=true;pause();$('cue').textContent='Ready? Tap continue when safely positioned.';speak('Water break finished. Tap continue when ready.');return}$('cue').textContent=instruction(plan[i],prev);speak($('cue').textContent);deadline=performance.now()+left*1000;}render()}
-$('start').onclick=()=>{if(running){tick();pause();$('cue').textContent='Paused. Slow down and stop safely.';speak($('cue').textContent);return}if(i===0&&left===120)build();$('cue').textContent=instruction(plan[i]);speak($('cue').textContent);begin()};$('resume').onclick=()=>{waiting=false;$('cue').textContent=instruction(plan[i]);speak($('cue').textContent);begin()};$('reset').onclick=()=>{pause();try{if('speechSynthesis'in window)window.speechSynthesis.cancel();}catch(e){}build();i=0;left=120;waiting=done=lastWarning=false;$('cue').textContent='Ready to warm up?';render()};document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){tick();pause();$('cue').textContent='Timer paused. Stop safely before resuming.'}});build();render();$('status').textContent='Timer ready. Keep this screen open during training.';</script><script>if("serviceWorker" in navigator && location.protocol === "https:"){navigator.serviceWorker.register("./sw.js").catch(function(){});}</script></body></html>
+label{display:inline-block;margin:8px}progress{width:100%;height:14px;accent-color:#baf47a}#next{min-height:50px}details{margin-top:20px}p{line-height:1.5}button:disabled{opacity:.4}:root { color-scheme: dark; --navy: #112a46; --mint: #68f1dc; }
+body { background: linear-gradient(#805894, #253e69 30rem, #112a46 58rem); }
+main { padding: 1rem clamp(.75rem, 4vw, 1.4rem) 2rem; }
+h1 { margin: .35rem 0 1rem; font-size: clamp(1.4rem, 6vw, 2rem); letter-spacing: .055em; }
+main > small { color: #fff; font-size: .7rem; letter-spacing: .18em; }
+#stage {
+  position: relative; isolation: isolate; overflow: hidden; display: grid;
+  min-height: clamp(21.5rem, 61svh, 34rem); border-radius: 4rem 1.4rem 1.4rem;
+  background: #45799a; border: 1px solid #ffffff90;
+}
+#landscape { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.scene, .scene-art, .scene-foreground { position: absolute; inset: 0; }
+.scene { opacity: 0; transition: opacity .7s ease; }
+.scene-art, .scene-foreground { background: center / cover no-repeat; }
+#climb .scene-art, #climb .scene-foreground { background-image: url('trail-climb.jpg'); transform-origin: 60% 49%; }
+#descent .scene-art, #descent .scene-foreground { background-image: url('trail-descent.jpg'); transform-origin: 56% 51%; }
+#lake .scene-art { background-image: url('trail-lake.jpg'); }
+#stage[data-scene="climb"] #climb,
+#stage[data-scene="descent"] #descent,
+#stage[data-scene="lake"] #lake { opacity: 1; }
+/* Feather the near end of the trail into the distant view. */
+.scene-foreground {
+  -webkit-mask-image: linear-gradient(transparent 63%, #000 91%);
+  mask-image: linear-gradient(transparent 63%, #000 91%);
+}
+#stage[data-scene="climb"][data-engaged="true"] #climb .scene-art { animation: uphill 120s linear both; }
+#stage[data-scene="climb"][data-engaged="true"] #climb .scene-foreground { animation: uphill-near 120s linear both; }
+#stage[data-scene="descent"][data-recovering="true"] #descent .scene-art { animation: downhill 60s linear both; }
+#stage[data-scene="descent"][data-recovering="true"] #descent .scene-foreground { animation: downhill-near 60s linear both; }
+@keyframes uphill {
+  from { transform: scale(1.1); }
+  to { transform: scale(1.15) translate(-1.5%, 2.5%); }
+}
+@keyframes uphill-near {
+  from { transform: scale(1.1); }
+  to { transform: scale(1.28) translate(-3%, 6%); }
+}
+@keyframes downhill {
+  from { transform: scale(1.1); }
+  to { transform: scale(1.13) translate(1%, -1.5%); }
+}
+@keyframes downhill-near {
+  from { transform: scale(1.1); }
+  to { transform: scale(1.19) translate(2%, -3%); }
+}
+#stage[data-playing="false"] .scene-art,
+#stage[data-playing="false"] .scene-foreground,
+#stage[data-playing="false"] #bottle,
+#stage[data-playing="false"] #bottle *,
+#stage[data-playing="false"] #panel { animation-play-state: paused; }
+#panel, #panel.run, #panel.water {
+  align-self: start; margin: .9rem; padding: .8rem .45rem;
+  background: #112a46eb; backdrop-filter: blur(12px);
+  border: 1px solid #ffffff85; border-radius: 3rem 1rem 1rem;
+}
+#panel.run { border-color: var(--mint); }
+#panel.water { border-color: #8de4ff; }
+#panel.warn { border-color: #ffe08c; background: #603612f5; }
+#phase { font-size: clamp(.95rem, 4.3vw, 1.35rem); }
+#clock { font-size: clamp(3.75rem, 18vw, 6.5rem); line-height: 1; margin: .2rem 0 .45rem; }
+#speed { font-size: 2.45rem; line-height: 1.15; }
+#cue { margin: .4rem auto 0; max-width: 30ch; font-size: 1rem; line-height: 1.3; }
+#bottle {
+  display: none; position: absolute; bottom: 10%; left: calc(50% - 28px);
+  width: 56px; height: 84px; border-radius: 15px 15px 20px 20px;
+  border: 2px solid #144d69; box-shadow: inset 7px 0 #ffffff55, 0 5px 10px #18364a80;
+  background: linear-gradient(110deg, #74f6e3, #29b8c7 72%);
+  transform-origin: center bottom; animation: bottle-dance 1.25s ease-in-out infinite;
+}
+#stage[data-hydrating="true"] #bottle { display: block; }
+#bottle::before { content: ''; position: absolute; width: 34px; height: 15px; left: 9px; top: -13px; border-radius: 7px 7px 4px 4px; background: #ff8a67; border: 2px solid #9d482d; }
+#bottle::after { content: ''; position: absolute; width: 8px; height: 8px; top: 28px; left: 13px; border-radius: 50%; background: #123951; box-shadow: 18px 0 #123951; }
+.bottle-smile { position: absolute; left: 19px; top: 36px; width: 14px; height: 12px; border-bottom: 4px solid #123951; border-radius: 50%; }
+.bottle-arm, .bottle-leg { position: absolute; width: 15px; height: 23px; border: solid #123951; border-width: 0 0 4px 4px; border-radius: 0 0 0 10px; }
+.bottle-arm.left { left: -16px; top: 27px; transform: rotate(-18deg); }
+.bottle-arm.right { right: -16px; top: 23px; transform: scaleX(-1) rotate(-28deg); }
+.bottle-leg.left { left: 8px; bottom: -17px; transform: rotate(-22deg); }
+.bottle-leg.right { right: 8px; bottom: -17px; transform: scaleX(-1) rotate(-12deg); }
+#bottle { animation-duration: 1.6s; }
+.bottle-arm, .bottle-leg {
+  transform-origin: top center;
+  animation: limb-step 1.6s ease-in-out infinite;
+}
+.bottle-arm.left, .bottle-leg.right { --step-angle: 37deg; --rest-angle: -18deg; }
+.bottle-arm.right, .bottle-leg.left {
+  --step-angle: -37deg; --rest-angle: 18deg;
+  animation-delay: -.8s;
+}
+.bottle-drop {
+  position: absolute; width: 7px; height: 11px; left: 25px; top: -19px;
+  opacity: 0; border-radius: 70% 30% 60% 60%; background: #bafcff;
+  border: 1px solid #248eae; animation: bottle-splash 1.6s ease-out infinite;
+}
+.bottle-drop.first { --splash-x: -29px; --splash-y: -20px; }
+.bottle-drop.second { --splash-x: 31px; --splash-y: -25px; animation-delay: -.8s; }
+.bottle-drop.third { --splash-x: 17px; --splash-y: -36px; animation-delay: -.71s; }
+@keyframes bottle-dance {
+  0%, 100% { transform: translateX(-15px) rotate(-12deg); }
+  22% { transform: translate(-7px, -10px) rotate(2deg); }
+  50% { transform: translateX(15px) rotate(12deg); }
+  72% { transform: translate(7px, -10px) rotate(-2deg); }
+}
+@keyframes limb-step {
+  0%, 48%, 100% { transform: rotate(var(--rest-angle)); }
+  24% { transform: rotate(var(--step-angle)); }
+}
+@keyframes bottle-splash {
+  0%, 10% { opacity: 0; transform: translate(0, 0) scale(.5); }
+  16% { opacity: 1; }
+  37% { opacity: 0; transform: translate(var(--splash-x), var(--splash-y)) rotate(35deg); }
+  100% { opacity: 0; }
+}
+progress { display: block; margin-top: 1rem; accent-color: var(--mint); }
+#total, #next { margin: .4rem 0; min-height: 0; }
+button { background: var(--mint); color: #10283b; }
+#start { width: 100%; min-height: 3.25rem; margin: .55rem 0 0; }
+#resume { min-height: 3.25rem; }
+button[hidden] { display: none; }
+details { background: #183750; border: 1px solid #7393a8; border-radius: 1rem; text-align: left; padding: .85rem; }
+summary { cursor: pointer; font-weight: 750; }
+.speed-settings { display: flex; flex-wrap: wrap; gap: .75rem; margin: .75rem 0; }
+.speed-settings label { display: grid; gap: .25rem; margin: 0; }
+#voice-options { display: grid; gap: .45rem; margin-top: .5rem; }
+#voice-options label, #motion-label { margin: 0; }
+select { width: 100%; min-height: 2.65rem; padding: .45rem; border-radius: .5rem; border: 1px solid #abc4d4; font: inherit; }
+#test-voice { justify-self: start; margin: 0; }
+#motion-label { display: block; margin-top: .8rem; }
+#status, #settings p { font-size: .9rem; }
+button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+#stage[data-reduced="true"] .scene,
+#stage[data-reduced="true"] .scene-art,
+#stage[data-reduced="true"] .scene-foreground,
+#stage[data-reduced="true"] #bottle,
+#stage[data-reduced="true"] #bottle *,
+#stage[data-reduced="true"] #panel { animation: none !important; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  #stage .scene, #stage .scene-art, #stage .scene-foreground, #stage #bottle, #stage #bottle *, #stage #panel { animation: none !important; transition: none; }
+}
+</style></head><body><main><small>JUNIOR SWIM TRAINING</small><h1>AEROBIC ENGINE</h1><div id="stage" data-scene="descent" data-playing="false">
+  <div id="landscape" aria-hidden="true">
+    <div id="climb" class="scene"><div class="scene-art"></div><div class="scene-foreground"></div></div>
+    <div id="descent" class="scene"><div class="scene-art"></div><div class="scene-foreground"></div></div>
+    <div id="lake" class="scene"><div class="scene-art"></div></div>
+  </div>
+  <div id="bottle" aria-hidden="true"><span class="bottle-smile"></span><span class="bottle-arm left"></span><span class="bottle-arm right"></span><span class="bottle-leg left"></span><span class="bottle-leg right"></span><span class="bottle-drop first"></span><span class="bottle-drop second"></span><span class="bottle-drop third"></span></div>
+  <div id="panel"><div id="phase">READY</div><div id="clock">02:00</div><small>TREADMILL SPEED · km/h</small><div id="speed">4.5</div><div id="cue">Ready to warm up?</div></div></div><progress id="progress" value="0" max="1920"></progress><p id="total">00:00 / 32:00</p><p id="next">Next: easy jog · 6 km/h</p><button id="start">Start workout</button><button id="resume" class="secondary" hidden>Ready — continue</button><button id="reset" class="secondary">Restart</button><details id="settings"><summary>Speed & voice settings</summary><div class="speed-settings"><label>Run <input id="run" type="number" min="3" max="12" step="0.5" value="9"></label><label>Recovery <input id="recover" type="number" min="2" max="10" step="0.5" value="6.5"></label></div><label><input id="voice" type="checkbox" checked style="width:auto"> Voice cues</label>
+  <div id="voice-options">
+    <label for="coach">Coach voice</label>
+    <select id="coach"><option value="">Device default</option></select>
+    <button type="button" class="secondary" id="test-voice">Test voice</button>
+  </div>
+  <label id="motion-label"><input id="reduce-motion" type="checkbox" style="width:auto"> Reduce scenery motion</label>
+  <p>Choose comfortable speeds with an adult before starting.</p></details><p id="status" role="status">If Start does not respond, open this file in a full browser rather than a file preview.</p><noscript><p>JavaScript is unavailable in this preview. Open in a browser to use the timer.</p></noscript><p><small>Adult supervision • Safety clip attached • Stop the belt before drinking. This timer does not control the treadmill.</small></p></main><script>
+const $=id=>document.getElementById(id);let plan=[],i=0,left=120,running=false,waiting=false,done=false,deadline=0,timer=null,wake=null,lastWarning=false;const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;function build(){let r=Number($('run').value)||9,c=Number($('recover').value)||6.5;r=Math.max(3,Math.min(12,r));c=Math.max(2,Math.min(r,10,c));plan=[['Warm-up',120,4.5,'warm'],['Easy jog',120,6,'warm'],['Warm-up jog',120,7.5,'warm']];for(let n=1;n<=6;n++){plan.push([`Run ${n} of 6`,120,r,'run'],[`Recovery ${n} of 6`,60,c,'recover']);if(n===2||n===4)plan.push(['Water break',60,0,'water']);}plan.push(['Cool-down',180,5.5,'warm'],['Easy walk',180,3.5,'warm']);}function speak(message, preview = false) {
+  if (!speech || (!preview && !$('voice').checked)) return;
+  try {
+    speech.cancel();
+    const cue = new SpeechSynthesisUtterance(message.replace(/(\d)\.5\b/g, '$1 point five'));
+    const voice = englishVoices.find(option => option.voiceURI === $('coach').value);
+    cue.lang = voice?.lang || 'en';
+    if (voice) cue.voice = voice;
+    cue.rate = 0.96;
+    speech.speak(cue);
+  } catch {
+    $('status').textContent = 'Voice unavailable. Follow the visual instructions.';
+  }
+}
+function speedWords(speed) {
+  return String(speed) + ' kilometres an hour';
+}
+function instruction(phase, previous) {
+  const speed = speedWords(phase[2]);
+  switch (phase[3]) {
+    case 'water': return 'Slow down and stop the treadmill. Drink only when stopped.';
+    case 'run': return 'Here comes the climb. ' + speed + '. You’ve got this.';
+    case 'recover': return 'Nice work. Ease down to ' + speed + '. Let your breathing settle.';
+    default:
+      if (!previous) return 'Set your speed to ' + speed + '.';
+      if (phase[2] > previous[2]) return 'Build up to ' + speed + '.';
+      if (phase[2] < previous[2]) return 'Ease down to ' + speed + '.';
+      return 'Keep it steady at ' + speed + '.';
+  }
+}
+function render(){let p=plan[i];renderTrail(p[3]);$('phase').textContent=done?'COMPLETE!':p[0].toUpperCase();$('clock').textContent=fmt(left);$('speed').textContent=done?'0':p[2].toFixed(1);$('panel').className=(p[3]||'')+(running&&left<=5?' warn':'');let elapsed=plan.slice(0,i).reduce((a,b)=>a+b[1],0)+p[1]-left;$('progress').value=elapsed;$('total').textContent=fmt(elapsed)+' / 32:00';$('next').textContent=done?'Great work! Stop the treadmill safely.':plan[i+1]?'Next: '+plan[i+1][0]+' · '+plan[i+1][2]+' km/h':'Next: finish and stop safely';$('start').textContent=running?'Pause workout':done?'Workout complete':i===0&&left===120?'Start workout':'Resume workout';$('start').disabled=waiting||done;$('resume').hidden=!waiting;$('run').disabled=$('recover').disabled=running||waiting||i>0||left!==120;}
+function lock(){try{if(navigator.wakeLock&&navigator.wakeLock.request){navigator.wakeLock.request('screen').then(function(w){wake=w;}).catch(function(){});}}catch(e){}}function pause(){running=false;clearInterval(timer);if(wake){try{wake.release().catch(function(){});}catch(e){}wake=null}render()}function begin(){running=true;deadline=performance.now()+left*1000;clearInterval(timer);timer=setInterval(tick,100);lock();render()}function tick(){if(!running)return;left=Math.max(0,Math.ceil((deadline-performance.now())/1000));if(left<=5&&left>0&&!lastWarning){lastWarning=true;speak('Five seconds. '+(plan[i+1]?'Get ready for '+plan[i+1][0]:'Get ready to finish'));}if(left===0){let prev=plan[i];if(i===plan.length-1){done=true;pause();$('cue').textContent='Excellent work! Stop safely.';speak('Nice work. You did the whole trail. Stop the treadmill safely.');return}i++;left=plan[i][1];lastWarning=false;if(prev[3]==='water'){waiting=true;pause();$('cue').textContent='Ready? Tap continue when safely positioned.';speak('Water break finished. Tap continue when ready.');return}$('cue').textContent=instruction(plan[i],prev);speak($('cue').textContent);deadline=performance.now()+left*1000;}render()}
+$('start').onclick=()=>{if(running){tick();pause();$('cue').textContent='Paused. Slow down and stop safely.';speak($('cue').textContent);return}if(i===0&&left===120)build();$('cue').textContent=instruction(plan[i]);speak($('cue').textContent);begin()};$('resume').onclick=()=>{waiting=false;$('cue').textContent=instruction(plan[i]);speak($('cue').textContent);begin()};$('reset').onclick=()=>{pause();try{if('speechSynthesis'in window)window.speechSynthesis.cancel();}catch(e){}build();i=0;left=120;waiting=done=lastWarning=false;$('cue').textContent='Ready to warm up?';render()};document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){tick();pause();$('cue').textContent='Timer paused. Stop safely before resuming.'}});
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const stage = $('stage');
+const speech = window.speechSynthesis;
+let englishVoices = [];
+
+function readPreference(key) {
+  try { return localStorage.getItem('aerobic-engine.' + key); } catch { return null; }
+}
+
+function savePreference(key, value) {
+  try { localStorage.setItem('aerobic-engine.' + key, value); } catch {}
+}
+
+function refreshVoices() {
+  englishVoices = speech ? speech.getVoices().filter(voice => /^en(?:[-_]|$)/i.test(voice.lang)) : [];
+  const selected = readPreference('coach');
+  $('coach').replaceChildren(new Option('Device default', ''));
+  for (const voice of englishVoices) {
+    $('coach').add(new Option(voice.name + ' · ' + voice.lang, voice.voiceURI));
+  }
+  if (englishVoices.some(voice => voice.voiceURI === selected)) $('coach').value = selected;
+}
+
+function syncMotion() {
+  stage.dataset.reduced = String(motionPreference.matches || $('reduce-motion').checked);
+}
+
+function renderTrail(phase) {
+  const hydrating = phase === 'water' && !done;
+  const scene = hydrating || waiting || done ? 'lake'
+    : phase === 'run' ? 'climb' : 'descent';
+  stage.dataset.scene = scene;
+  stage.dataset.recovering = String(phase === 'recover' && !waiting && !done);
+  stage.dataset.hydrating = String(hydrating);
+  stage.dataset.engaged = String(running || i > 0 || left !== 120);
+  stage.dataset.playing = String(running);
+  $('test-voice').disabled = running || waiting || !speech;
+  $('coach').disabled = !speech;
+}
+
+$('coach').onchange = () => savePreference('coach', $('coach').value);
+$('test-voice').onclick = () => {
+  if (running || waiting) return;
+  if (i === 0 && left === 120) build();
+  speak('Nice work. Ease down to ' + speedWords(plan.find(phase => phase[3] === 'recover')[2]) + '. Let your breathing settle.', true);
+};
+$('reduce-motion').checked = readPreference('reduceMotion') === 'true';
+$('reduce-motion').onchange = () => {
+  savePreference('reduceMotion', String($('reduce-motion').checked));
+  syncMotion();
+};
+motionPreference.addEventListener?.('change', syncMotion);
+speech?.addEventListener?.('voiceschanged', refreshVoices);
+syncMotion();
+refreshVoices();
+
+build();render();$('status').textContent='Timer ready. Keep this screen open during training.';</script><script>if("serviceWorker" in navigator && location.protocol === "https:"){navigator.serviceWorker.register("./sw.js").catch(function(){});}</script></body></html>
